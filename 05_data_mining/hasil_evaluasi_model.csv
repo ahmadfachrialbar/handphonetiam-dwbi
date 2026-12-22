@@ -1,0 +1,5 @@
+model_name,is_baseline,accuracy,precision_keluhan,recall_keluhan,f1_keluhan,tn,fp,fn,tp,is_best
+Baseline (Most Frequent),1,0.839,0.0,0.0,0.0,542,0,104,0,0
+Logistic Regression (balanced),0,0.8328,0.4873,0.7404,0.5878,461,81,27,77,1
+LinearSVC (balanced),0,0.8498,0.5271,0.6538,0.5837,481,61,36,68,0
+Random Forest (balanced),0,0.8437,0.5118,0.625,0.5628,480,62,39,65,0

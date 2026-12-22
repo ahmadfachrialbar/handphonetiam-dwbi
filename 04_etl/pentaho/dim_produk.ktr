@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>dim_produk</name>
+    <description>Load dim_produk from main CSV</description>
+    <trans_version/>
+    <trans_type>Normal</trans_type>
+    <directory>/</directory>
+    <parameters/>
+    <log/>
+    <maxdate><connection/><table/><field/><offset>0.0</offset><maxdiff>0.0</maxdiff></maxdate>
+    <size_rowset>10000</size_rowset>
+    <sleep_time_empty>50</sleep_time_empty>
+    <sleep_time_full>50</sleep_time_full>
+    <unique_connections>N</unique_connections>
+    <feedback_shown>Y</feedback_shown>
+    <feedback_size>50000</feedback_size>
+    <using_thread_priorities>Y</using_thread_priorities>
+    <dependencies/>
+    <created_user>-</created_user>
+    <created_date>2026/12/22 23:25:00.000</created_date>
+    <modified_user>-</modified_user>
+    <modified_date>2026/12/22 23:25:00.000</modified_date>
+  </info>
+  <connection>
+    <name>dw_handphonetiam_mysql</name>
+    <server>localhost</server>
+    <type>MYSQL</type>
+    <access>Native</access>
+    <database>dw_handphonetiam</database>
+    <port>3307</port>
+    <username>root</username>
+    <password>Encrypted </password>
+    <attributes>
+      <attribute><code>EXTRA_OPTION_MYSQL.characterEncoding</code><attribute>UTF-8</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.useUnicode</code><attribute>true</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.serverTimezone</code><attribute>Asia/Jakarta</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.useSSL</code><attribute>false</attribute></attribute>
+      <attribute><code>PORT_NUMBER</code><attribute>3307</attribute></attribute>
+      <attribute><code>STREAM_RESULTS</code><attribute>Y</attribute></attribute>
+    </attributes>
+  </connection>
+  <order>
+    <hop><from>CSV Dataset Utama</from><to>Filter shop_id 113813</to><enabled>Y</enabled></hop>
+    <hop><from>Filter shop_id 113813</from><to>Sort product_id</to><enabled>Y</enabled></hop>
+    <hop><from>Sort product_id</from><to>Unique product_id</to><enabled>Y</enabled></hop>
+    <hop><from>Unique product_id</from><to>Transform nama &amp; unit_terjual</to><enabled>Y</enabled></hop>
+    <hop><from>Transform nama &amp; unit_terjual</from><to>Add produk_key</to><enabled>Y</enabled></hop>
+    <hop><from>Add produk_key</from><to>Output dim_produk</to><enabled>Y</enabled></hop>
+  </order>
+  <step>
+    <name>CSV Dataset Utama</name>
+    <type>CsvInput</type>
+    <copies>1</copies>
+    <filename>${Internal.Entry.Current.Directory}/../../02_data/utama/Dataset tokopedia-product-reviews-2019.csv</filename>
+    <separator>,</separator>
+    <enclosure>"</enclosure>
+    <header>Y</header>
+    <buffer_size>50000</buffer_size>
+    <lazy_conversion>N</lazy_conversion>
+    <newline_possible>Y</newline_possible>
+    <encoding>UTF-8</encoding>
+    <fields>
+      <field><name>text</name><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>rating</name><type>Integer</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>category</name><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>product_name</name><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>product_id</name><type>Integer</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>sold</name><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>shop_id</name><type>Integer</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>product_url</name><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+    </fields>
+    <GUI><xloc>100</xloc><yloc>150</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Filter shop_id 113813</name>
+    <type>FilterRows</type>
+    <copies>1</copies>
+    <send_true_to>Sort product_id</send_true_to>
+    <compare>
+      <condition>
+        <negated>N</negated>
+        <leftvalue>shop_id</leftvalue>
+        <function>=</function>
+        <value><name>constant</name><type>Integer</type><text>113813</text><length>-1</length><precision>0</precision><isnull>N</isnull><mask>#</mask></value>
+      </condition>
+    </compare>
+    <GUI><xloc>250</xloc><yloc>150</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Sort product_id</name>
+    <type>SortRows</type>
+    <copies>1</copies>
+    <directory>%%java.io.tmpdir%%</directory>
+    <prefix>out</prefix>
+    <sort_size>100000</sort_size>
+    <unique_rows>N</unique_rows>
+    <fields>
+      <field><name>product_id</name><ascending>Y</ascending><case_sensitive>N</case_sensitive></field>
+    </fields>
+    <GUI><xloc>390</xloc><yloc>150</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Unique product_id</name>
+    <type>Unique</type>
+    <copies>1</copies>
+    <count_rows>N</count_rows>
+    <fields>
+      <field><name>product_id</name><case_insensitive>N</case_insensitive></field>
+    </fields>
+    <GUI><xloc>520</xloc><yloc>150</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Transform nama &amp; unit_terjual</name>
+    <type>ScriptValueMod</type>
+    <copies>1</copies>
+    <compatible>N</compatible>
+    <optimizationLevel>9</optimizationLevel>
+    <jsScripts>
+      <jsScript>
+        <jsScript_type>0</jsScript_type>
+        <jsScript_name>Script 1</jsScript_name>
+        <jsScript_script><![CDATA[function decodeHtml(str) {
+  if (str == null) return null;
+  var s = String(str);
+  s = s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+       .replace(/&quot;/g, "\"").replace(/&#39;/g, "'");
+  s = s.replace(/&#(\d+);/g, function(_, n) { return String.fromCharCode(parseInt(n, 10)); });
+  return s.substring(0, 255);
+}
+var nama_produk = decodeHtml(product_name);
+
+var unit_terjual = null;
+if (sold != null) {
+  var sv = String(sold).trim().toLowerCase();
+  if (sv !== "" && sv !== "broken") {
+    sv = sv.replace(",", ".");
+    if (sv.slice(-2) === "rb") {
+      unit_terjual = Math.round(parseFloat(sv.slice(0, -2)) * 1000);
+    } else {
+      var parsed = parseInt(sv, 10);
+      unit_terjual = isNaN(parsed) ? null : parsed;
+    }
+  }
+}]]></jsScript_script>
+      </jsScript>
+    </jsScripts>
+    <fields>
+      <field><name>nama_produk</name><rename>nama_produk</rename><type>String</type><length>255</length><precision>-1</precision><replace>N</replace></field>
+      <field><name>unit_terjual</name><rename>unit_terjual</rename><type>Integer</type><length>-1</length><precision>-1</precision><replace>N</replace></field>
+    </fields>
+    <GUI><xloc>670</xloc><yloc>150</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Add produk_key</name>
+    <type>Sequence</type>
+    <copies>1</copies>
+    <valuename>produk_key</valuename>
+    <use_database>N</use_database>
+    <use_counter>Y</use_counter>
+    <start_at>1</start_at>
+    <increment_by>1</increment_by>
+    <max_value>999999999</max_value>
+    <GUI><xloc>820</xloc><yloc>150</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Output dim_produk</name>
+    <type>TableOutput</type>
+    <copies>1</copies>
+    <connection>dw_handphonetiam_mysql</connection>
+    <schema/>
+    <table>dim_produk</table>
+    <commit>1000</commit>
+    <truncate>N</truncate>
+    <ignore_errors>N</ignore_errors>
+    <use_batch>Y</use_batch>
+    <specify_fields>Y</specify_fields>
+    <fields>
+      <field><column_name>produk_key</column_name><stream_name>produk_key</stream_name></field>
+      <field><column_name>product_id</column_name><stream_name>product_id</stream_name></field>
+      <field><column_name>nama_produk</column_name><stream_name>nama_produk</stream_name></field>
+      <field><column_name>url</column_name><stream_name>product_url</stream_name></field>
+      <field><column_name>unit_terjual</column_name><stream_name>unit_terjual</stream_name></field>
+    </fields>
+    <GUI><xloc>970</xloc><yloc>150</yloc><draw>Y</draw></GUI>
+  </step>
+</transformation>

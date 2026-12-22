@@ -1,0 +1,521 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>fact_ulasan</name>
+    <description>Load fact_ulasan with InSet word-split lookup and dimension keys</description>
+    <trans_version/>
+    <trans_type>Normal</trans_type>
+    <directory>/</directory>
+    <parameters/>
+    <log/>
+    <maxdate><connection/><table/><field/><offset>0.0</offset><maxdiff>0.0</maxdiff></maxdate>
+    <size_rowset>10000</size_rowset>
+    <sleep_time_empty>50</sleep_time_empty>
+    <sleep_time_full>50</sleep_time_full>
+    <unique_connections>N</unique_connections>
+    <feedback_shown>Y</feedback_shown>
+    <feedback_size>50000</feedback_size>
+    <using_thread_priorities>Y</using_thread_priorities>
+    <dependencies/>
+    <created_user>-</created_user>
+    <created_date>2026/12/22 23:25:00.000</created_date>
+    <modified_user>-</modified_user>
+    <modified_date>2026/12/22 23:25:00.000</modified_date>
+  </info>
+  <connection>
+    <name>dw_handphonetiam_mysql</name>
+    <server>localhost</server>
+    <type>MYSQL</type>
+    <access>Native</access>
+    <database>dw_handphonetiam</database>
+    <port>3307</port>
+    <username>root</username>
+    <password>Encrypted </password>
+    <attributes>
+      <attribute><code>EXTRA_OPTION_MYSQL.characterEncoding</code><attribute>UTF-8</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.useUnicode</code><attribute>true</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.serverTimezone</code><attribute>Asia/Jakarta</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.useSSL</code><attribute>false</attribute></attribute>
+      <attribute><code>PORT_NUMBER</code><attribute>3307</attribute></attribute>
+      <attribute><code>STREAM_RESULTS</code><attribute>Y</attribute></attribute>
+    </attributes>
+  </connection>
+  <order>
+    <hop><from>CSV Dataset Utama</from><to>Filter shop_id 113813</to><enabled>Y</enabled></hop>
+    <hop><from>Filter shop_id 113813</from><to>Add ulasan_key</to><enabled>Y</enabled></hop>
+    <hop><from>Add ulasan_key</from><to>Transform Teks &amp; Flags</to><enabled>Y</enabled></hop>
+    <hop><from>Transform Teks &amp; Flags</from><to>Merge Skor InSet</to><enabled>Y</enabled></hop>
+    <hop><from>Transform Teks &amp; Flags</from><to>Split Kata</to><enabled>Y</enabled></hop>
+    <hop><from>Split Kata</from><to>Lookup Override InSet</to><enabled>Y</enabled></hop>
+    <hop><from>CSV Lexicon Override</from><to>Lookup Override InSet</to><enabled>Y</enabled></hop>
+    <hop><from>Lookup Override InSet</from><to>Lookup Positive</to><enabled>Y</enabled></hop>
+    <hop><from>TSV Positive</from><to>Lookup Positive</to><enabled>Y</enabled></hop>
+    <hop><from>Lookup Positive</from><to>Lookup Negative</to><enabled>Y</enabled></hop>
+    <hop><from>TSV Negative</from><to>Lookup Negative</to><enabled>Y</enabled></hop>
+    <hop><from>Lookup Negative</from><to>Hitung Skor Kata</to><enabled>Y</enabled></hop>
+    <hop><from>Hitung Skor Kata</from><to>Sort ulasan_key</to><enabled>Y</enabled></hop>
+    <hop><from>Sort ulasan_key</from><to>Group By ulasan_key</to><enabled>Y</enabled></hop>
+    <hop><from>Group By ulasan_key</from><to>Merge Skor InSet</to><enabled>Y</enabled></hop>
+    <hop><from>Merge Skor InSet</from><to>Lookup Subkategori CSV</to><enabled>Y</enabled></hop>
+    <hop><from>CSV Subkategori</from><to>Lookup Subkategori CSV</to><enabled>Y</enabled></hop>
+    <hop><from>Lookup Subkategori CSV</from><to>Lookup dim_produk</to><enabled>Y</enabled></hop>
+    <hop><from>Lookup dim_produk</from><to>Lookup dim_toko</to><enabled>Y</enabled></hop>
+    <hop><from>Lookup dim_toko</from><to>Lookup dim_subkategori</to><enabled>Y</enabled></hop>
+    <hop><from>Lookup dim_subkategori</from><to>Output fact_ulasan</to><enabled>Y</enabled></hop>
+  </order>
+  <step>
+    <name>CSV Dataset Utama</name>
+    <type>CsvInput</type>
+    <copies>1</copies>
+    <filename>${Internal.Entry.Current.Directory}/../../02_data/utama/Dataset tokopedia-product-reviews-2019.csv</filename>
+    <separator>,</separator>
+    <enclosure>"</enclosure>
+    <header>Y</header>
+    <buffer_size>50000</buffer_size>
+    <lazy_conversion>N</lazy_conversion>
+    <newline_possible>Y</newline_possible>
+    <encoding>UTF-8</encoding>
+    <fields>
+      <field><name>text</name><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>rating</name><type>Integer</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>category</name><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>product_name</name><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>product_id</name><type>Integer</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>sold</name><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>shop_id</name><type>Integer</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>product_url</name><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+    </fields>
+    <GUI><xloc>80</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Filter shop_id 113813</name>
+    <type>FilterRows</type>
+    <copies>1</copies>
+    <send_true_to>Add ulasan_key</send_true_to>
+    <compare>
+      <condition>
+        <negated>N</negated>
+        <leftvalue>shop_id</leftvalue>
+        <function>=</function>
+        <value><name>constant</name><type>Integer</type><text>113813</text><length>-1</length><precision>0</precision><isnull>N</isnull><mask>#</mask></value>
+      </condition>
+    </compare>
+    <GUI><xloc>220</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Add ulasan_key</name>
+    <type>Sequence</type>
+    <copies>1</copies>
+    <valuename>ulasan_key</valuename>
+    <use_database>N</use_database>
+    <use_counter>Y</use_counter>
+    <start_at>1</start_at>
+    <increment_by>1</increment_by>
+    <max_value>999999999</max_value>
+    <GUI><xloc>360</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Transform Teks &amp; Flags</name>
+    <type>ScriptValueMod</type>
+    <copies>1</copies>
+    <distribute>N</distribute>
+    <compatible>N</compatible>
+    <optimizationLevel>9</optimizationLevel>
+    <jsScripts>
+      <jsScript>
+        <jsScript_type>1</jsScript_type>
+        <jsScript_name>Start</jsScript_name>
+        <jsScript_script><![CDATA[var ALAY_MAP = {};
+function loadAlayCsv(path, overwrite) {
+  var br = new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(path), "UTF-8"));
+  var line = br.readLine(); // skip header
+  while ((line = br.readLine()) != null) {
+    var sline = String(line);
+    var idx = sline.indexOf(",");
+    if (idx > 0) {
+      var k = sline.substring(0, idx).replace(/^"|"$/g, "").trim();
+      var v = sline.substring(idx + 1).replace(/^"|"$/g, "").trim();
+      if (overwrite || !(k in ALAY_MAP)) ALAY_MAP[k] = v;
+    }
+  }
+  br.close();
+}
+var rawDir = getVariable("Internal.Entry.Current.Directory", ".");
+var baseDir = java.net.URLDecoder.decode(rawDir.replace(/^file:\/+/, ""), "UTF-8");
+loadAlayCsv(baseDir + "/../../02_data/pendukung/alay.csv", false);
+loadAlayCsv(baseDir + "/../alay_override.csv", true);]]></jsScript_script>
+      </jsScript>
+      <jsScript>
+        <jsScript_type>0</jsScript_type>
+        <jsScript_name>Transform</jsScript_name>
+        <jsScript_script><![CDATA[function decodeHtml(str) {
+  if (str == null) return "";
+  var s = String(str);
+  s = s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+       .replace(/&quot;/g, "\"").replace(/&#39;/g, "'");
+  s = s.replace(/&#(\d+);/g, function(_, n) { return String.fromCharCode(parseInt(n, 10)); });
+  return s;
+}
+
+var teks_ulasan = decodeHtml(text);
+var words = teks_ulasan.toLowerCase().match(/[a-z]+/g) || [];
+var normWords = [];
+for (var i = 0; i < words.length; i++) {
+  var w = words[i];
+  normWords.push((w in ALAY_MAP) ? ALAY_MAP[w] : w);
+}
+var teks_bersih = normWords.join(" ");
+
+var nilai_rating = parseInt(rating, 10);
+var rating_key = nilai_rating;
+var jumlah_ulasan = 1;
+var flag_puas = (nilai_rating >= 4) ? 1 : 0;
+var flag_parah = (nilai_rating <= 2) ? 1 : 0;
+var flag_keluhan = (nilai_rating <= 3) ? 1 : 0;
+
+function hasNegBefore(str, idx, negs) {
+  var pre = str.substring(Math.max(0, idx - 25), idx);
+  for (var i = 0; i < negs.length; i++) {
+    if (pre.indexOf(negs[i]) !== -1 && new RegExp(negs[i] + "\\s*$").test(pre)) return true;
+  }
+  return false;
+}
+
+function matchWithNeg(str, rx, negs) {
+  var m;
+  var r = new RegExp(rx.source, "g");
+  while ((m = r.exec(str)) !== null) {
+    if (!hasNegBefore(str, m.index, negs)) return 1;
+  }
+  return 0;
+}
+
+var f_rusak = (matchWithNeg(teks_bersih, /\b(rusak|cacat|mati|putus)\b/, ["tidak", "tidak ada", "tidak ada yang", "tidak cepat"]) || /\btidak (bisa|berfungsi|nyala|menyala)\b/.test(teks_bersih)) ? 1 : 0;
+var f_tidak_sesuai = /tidak sesuai|salah (kirim|warna|barang|ukuran)|\bbeda\b|tidak lengkap/.test(teks_bersih) ? 1 : 0;
+var f_kualitas = (matchWithNeg(teks_bersih, /\b(jelek|buruk|mengecewakan|kecewa|tipis)\b/, ["tidak", "tidak ada"]) || /\bkurang (bagus|mantap|kuat|baik)\b/.test(teks_bersih)) ? 1 : 0;
+var f_lambat = (matchWithNeg(teks_bersih, /\b(lambat|telat)\b/, ["tidak"]) || matchWithNeg(teks_bersih, /\blama\b/, ["tidak", "tahan", "belum"])) ? 1 : 0;
+var f_layanan = (/(respon|respons).{0,10}(lama|lambat|kurang)|tidak ada (konfirmasi|info)|tidak (dibalas|direspon)/.test(teks_bersih) || matchWithNeg(teks_bersih, /(kurang|tidak) ramah/, ["tidak"])) ? 1 : 0;
+var f_kemasan = (/(packing|kemasan).{0,15}(kurang|jelek|parah|rusak)/.test(teks_bersih) || matchWithNeg(teks_bersih, /\b(penyok|pecah|hancur)\b/, ["tidak", "tidak ada", "tidak sampai"])) ? 1 : 0;]]></jsScript_script>
+      </jsScript>
+    </jsScripts>
+    <fields>
+      <field><name>teks_ulasan</name><rename>teks_ulasan</rename><type>String</type><length>-1</length><precision>-1</precision><replace>N</replace></field>
+      <field><name>teks_bersih</name><rename>teks_bersih</rename><type>String</type><length>-1</length><precision>-1</precision><replace>N</replace></field>
+      <field><name>nilai_rating</name><rename>nilai_rating</rename><type>Integer</type><length>-1</length><precision>-1</precision><replace>N</replace></field>
+      <field><name>rating_key</name><rename>rating_key</rename><type>Integer</type><length>-1</length><precision>-1</precision><replace>N</replace></field>
+      <field><name>jumlah_ulasan</name><rename>jumlah_ulasan</rename><type>Integer</type><length>-1</length><precision>-1</precision><replace>N</replace></field>
+      <field><name>flag_puas</name><rename>flag_puas</rename><type>Integer</type><length>-1</length><precision>-1</precision><replace>N</replace></field>
+      <field><name>flag_parah</name><rename>flag_parah</rename><type>Integer</type><length>-1</length><precision>-1</precision><replace>N</replace></field>
+      <field><name>flag_keluhan</name><rename>flag_keluhan</rename><type>Integer</type><length>-1</length><precision>-1</precision><replace>N</replace></field>
+      <field><name>f_rusak</name><rename>f_rusak</rename><type>Integer</type><length>-1</length><precision>-1</precision><replace>N</replace></field>
+      <field><name>f_tidak_sesuai</name><rename>f_tidak_sesuai</rename><type>Integer</type><length>-1</length><precision>-1</precision><replace>N</replace></field>
+      <field><name>f_kualitas</name><rename>f_kualitas</rename><type>Integer</type><length>-1</length><precision>-1</precision><replace>N</replace></field>
+      <field><name>f_lambat</name><rename>f_lambat</rename><type>Integer</type><length>-1</length><precision>-1</precision><replace>N</replace></field>
+      <field><name>f_layanan</name><rename>f_layanan</rename><type>Integer</type><length>-1</length><precision>-1</precision><replace>N</replace></field>
+      <field><name>f_kemasan</name><rename>f_kemasan</rename><type>Integer</type><length>-1</length><precision>-1</precision><replace>N</replace></field>
+    </fields>
+    <GUI><xloc>510</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Split Kata</name>
+    <type>SplitFieldToRows3</type>
+    <copies>1</copies>
+    <splitfield>teks_bersih</splitfield>
+    <delimiter> </delimiter>
+    <newfield>kata</newfield>
+    <rownum>N</rownum>
+    <rownum_field/>
+    <resetrownumber>Y</resetrownumber>
+    <delimiter_is_regex>N</delimiter_is_regex>
+    <GUI><xloc>510</xloc><yloc>260</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>CSV Lexicon Override</name>
+    <type>CsvInput</type>
+    <copies>1</copies>
+    <filename>${Internal.Entry.Current.Directory}/../lexicon_override.csv</filename>
+    <separator>,</separator>
+    <enclosure>"</enclosure>
+    <header>Y</header>
+    <buffer_size>10000</buffer_size>
+    <lazy_conversion>N</lazy_conversion>
+    <encoding>UTF-8</encoding>
+    <fields>
+      <field><name>word</name><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>score</name><type>Integer</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+    </fields>
+    <GUI><xloc>650</xloc><yloc>380</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>TSV Positive</name>
+    <type>CsvInput</type>
+    <copies>1</copies>
+    <filename>${Internal.Entry.Current.Directory}/../../02_data/pendukung/positive.tsv</filename>
+    <separator>	</separator>
+    <enclosure/>
+    <header>Y</header>
+    <buffer_size>10000</buffer_size>
+    <lazy_conversion>N</lazy_conversion>
+    <encoding>UTF-8</encoding>
+    <fields>
+      <field><name>word</name><type>String</type><length>-1</length><precision>-1</precision><trim_type>both</trim_type></field>
+      <field><name>weight</name><type>Integer</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+    </fields>
+    <GUI><xloc>790</xloc><yloc>380</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>TSV Negative</name>
+    <type>CsvInput</type>
+    <copies>1</copies>
+    <filename>${Internal.Entry.Current.Directory}/../../02_data/pendukung/negative.tsv</filename>
+    <separator>	</separator>
+    <enclosure/>
+    <header>Y</header>
+    <buffer_size>10000</buffer_size>
+    <lazy_conversion>N</lazy_conversion>
+    <encoding>UTF-8</encoding>
+    <fields>
+      <field><name>word</name><type>String</type><length>-1</length><precision>-1</precision><trim_type>both</trim_type></field>
+      <field><name>weight</name><type>Integer</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+    </fields>
+    <GUI><xloc>930</xloc><yloc>380</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lookup Override InSet</name>
+    <type>StreamLookup</type>
+    <copies>1</copies>
+    <from>CSV Lexicon Override</from>
+    <input_sorted>N</input_sorted>
+    <preserve_memory>Y</preserve_memory>
+    <sorted_list>N</sorted_list>
+    <integer_pair>N</integer_pair>
+    <lookup>
+      <key><name>kata</name><field>word</field></key>
+      <value><name>score</name><rename>ovr_score</rename><default/><type>Integer</type></value>
+    </lookup>
+    <GUI><xloc>650</xloc><yloc>260</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lookup Positive</name>
+    <type>StreamLookup</type>
+    <copies>1</copies>
+    <from>TSV Positive</from>
+    <input_sorted>N</input_sorted>
+    <preserve_memory>Y</preserve_memory>
+    <sorted_list>N</sorted_list>
+    <integer_pair>N</integer_pair>
+    <lookup>
+      <key><name>kata</name><field>word</field></key>
+      <value><name>weight</name><rename>pos_score</rename><default/><type>Integer</type></value>
+    </lookup>
+    <GUI><xloc>790</xloc><yloc>260</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lookup Negative</name>
+    <type>StreamLookup</type>
+    <copies>1</copies>
+    <from>TSV Negative</from>
+    <input_sorted>N</input_sorted>
+    <preserve_memory>Y</preserve_memory>
+    <sorted_list>N</sorted_list>
+    <integer_pair>N</integer_pair>
+    <lookup>
+      <key><name>kata</name><field>word</field></key>
+      <value><name>weight</name><rename>neg_score</rename><default/><type>Integer</type></value>
+    </lookup>
+    <GUI><xloc>930</xloc><yloc>260</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Hitung Skor Kata</name>
+    <type>ScriptValueMod</type>
+    <copies>1</copies>
+    <compatible>N</compatible>
+    <optimizationLevel>9</optimizationLevel>
+    <jsScripts>
+      <jsScript>
+        <jsScript_type>0</jsScript_type>
+        <jsScript_name>Script 1</jsScript_name>
+        <jsScript_script>var word_score = 0;
+if (ovr_score != null) word_score = ovr_score;
+else if (pos_score != null) word_score = pos_score;
+else if (neg_score != null) word_score = neg_score;</jsScript_script>
+      </jsScript>
+    </jsScripts>
+    <fields>
+      <field><name>word_score</name><rename>word_score</rename><type>Integer</type><length>-1</length><precision>-1</precision><replace>N</replace></field>
+    </fields>
+    <GUI><xloc>1060</xloc><yloc>260</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Sort ulasan_key</name>
+    <type>SortRows</type>
+    <copies>1</copies>
+    <directory>%%java.io.tmpdir%%</directory>
+    <prefix>out</prefix>
+    <sort_size>100000</sort_size>
+    <unique_rows>N</unique_rows>
+    <fields>
+      <field><name>ulasan_key</name><ascending>Y</ascending><case_sensitive>N</case_sensitive></field>
+    </fields>
+    <GUI><xloc>1180</xloc><yloc>260</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Group By ulasan_key</name>
+    <type>GroupBy</type>
+    <copies>1</copies>
+    <all_rows>N</all_rows>
+    <ignore_aggregate>N</ignore_aggregate>
+    <field_ignore/>
+    <directory>%%java.io.tmpdir%%</directory>
+    <prefix>grp</prefix>
+    <add_linenr>N</add_linenr>
+    <linenr_fieldname/>
+    <give_back_row>N</give_back_row>
+    <group>
+      <field><name>ulasan_key</name></field>
+    </group>
+    <fields>
+      <field><aggregate>skor_inset</aggregate><subject>word_score</subject><type>SUM</type><valuefield/></field>
+    </fields>
+    <GUI><xloc>1180</xloc><yloc>180</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Merge Skor InSet</name>
+    <type>StreamLookup</type>
+    <copies>1</copies>
+    <from>Group By ulasan_key</from>
+    <input_sorted>N</input_sorted>
+    <preserve_memory>Y</preserve_memory>
+    <sorted_list>N</sorted_list>
+    <integer_pair>N</integer_pair>
+    <lookup>
+      <key><name>ulasan_key</name><field>ulasan_key</field></key>
+      <value><name>skor_inset</name><rename>skor_inset</rename><default>0</default><type>Number</type></value>
+    </lookup>
+    <GUI><xloc>720</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>CSV Subkategori</name>
+    <type>CsvInput</type>
+    <copies>1</copies>
+    <filename>${Internal.Entry.Current.Directory}/../../02_data/pendukung/subkategori_produk.csv</filename>
+    <separator>,</separator>
+    <enclosure>"</enclosure>
+    <header>Y</header>
+    <buffer_size>10000</buffer_size>
+    <lazy_conversion>N</lazy_conversion>
+    <encoding>UTF-8</encoding>
+    <fields>
+      <field><name>product_id</name><type>Integer</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>nama_produk</name><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>subkategori</name><type>String</type><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+    </fields>
+    <GUI><xloc>860</xloc><yloc>20</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lookup Subkategori CSV</name>
+    <type>StreamLookup</type>
+    <copies>1</copies>
+    <from>CSV Subkategori</from>
+    <input_sorted>N</input_sorted>
+    <preserve_memory>Y</preserve_memory>
+    <sorted_list>N</sorted_list>
+    <integer_pair>N</integer_pair>
+    <lookup>
+      <key><name>product_id</name><field>product_id</field></key>
+      <value><name>subkategori</name><rename>nama_subkategori</rename><default/><type>String</type></value>
+    </lookup>
+    <GUI><xloc>860</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lookup dim_produk</name>
+    <type>DBLookup</type>
+    <copies>1</copies>
+    <connection>dw_handphonetiam_mysql</connection>
+    <cache>Y</cache>
+    <cache_load_all>Y</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema/>
+      <table>dim_produk</table>
+      <orderby/>
+      <fail_on_multiple>N</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key><name>product_id</name><field>product_id</field><condition>=</condition><name2/></key>
+      <value><name>produk_key</name><rename>produk_key</rename><default/><type>Integer</type></value>
+    </lookup>
+    <GUI><xloc>1010</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lookup dim_toko</name>
+    <type>DBLookup</type>
+    <copies>1</copies>
+    <connection>dw_handphonetiam_mysql</connection>
+    <cache>Y</cache>
+    <cache_load_all>Y</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema/>
+      <table>dim_toko</table>
+      <orderby/>
+      <fail_on_multiple>N</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key><name>shop_id</name><field>shop_id</field><condition>=</condition><name2/></key>
+      <value><name>toko_key</name><rename>toko_key</rename><default/><type>Integer</type></value>
+    </lookup>
+    <GUI><xloc>1150</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lookup dim_subkategori</name>
+    <type>DBLookup</type>
+    <copies>1</copies>
+    <connection>dw_handphonetiam_mysql</connection>
+    <cache>Y</cache>
+    <cache_load_all>Y</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema/>
+      <table>dim_subkategori</table>
+      <orderby/>
+      <fail_on_multiple>N</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key><name>nama_subkategori</name><field>nama_subkategori</field><condition>=</condition><name2/></key>
+      <value><name>subkategori_key</name><rename>subkategori_key</rename><default/><type>Integer</type></value>
+    </lookup>
+    <GUI><xloc>1300</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Output fact_ulasan</name>
+    <type>TableOutput</type>
+    <copies>1</copies>
+    <connection>dw_handphonetiam_mysql</connection>
+    <schema/>
+    <table>fact_ulasan</table>
+    <commit>1000</commit>
+    <truncate>N</truncate>
+    <ignore_errors>N</ignore_errors>
+    <use_batch>Y</use_batch>
+    <specify_fields>Y</specify_fields>
+    <fields>
+      <field><column_name>ulasan_key</column_name><stream_name>ulasan_key</stream_name></field>
+      <field><column_name>produk_key</column_name><stream_name>produk_key</stream_name></field>
+      <field><column_name>subkategori_key</column_name><stream_name>subkategori_key</stream_name></field>
+      <field><column_name>toko_key</column_name><stream_name>toko_key</stream_name></field>
+      <field><column_name>rating_key</column_name><stream_name>rating_key</stream_name></field>
+      <field><column_name>teks_ulasan</column_name><stream_name>teks_ulasan</stream_name></field>
+      <field><column_name>jumlah_ulasan</column_name><stream_name>jumlah_ulasan</stream_name></field>
+      <field><column_name>nilai_rating</column_name><stream_name>nilai_rating</stream_name></field>
+      <field><column_name>flag_puas</column_name><stream_name>flag_puas</stream_name></field>
+      <field><column_name>flag_parah</column_name><stream_name>flag_parah</stream_name></field>
+      <field><column_name>flag_keluhan</column_name><stream_name>flag_keluhan</stream_name></field>
+      <field><column_name>skor_inset</column_name><stream_name>skor_inset</stream_name></field>
+      <field><column_name>f_rusak</column_name><stream_name>f_rusak</stream_name></field>
+      <field><column_name>f_tidak_sesuai</column_name><stream_name>f_tidak_sesuai</stream_name></field>
+      <field><column_name>f_kualitas</column_name><stream_name>f_kualitas</stream_name></field>
+      <field><column_name>f_lambat</column_name><stream_name>f_lambat</stream_name></field>
+      <field><column_name>f_layanan</column_name><stream_name>f_layanan</stream_name></field>
+      <field><column_name>f_kemasan</column_name><stream_name>f_kemasan</stream_name></field>
+    </fields>
+    <GUI><xloc>1450</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+</transformation>

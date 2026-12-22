@@ -1,0 +1,5 @@
+model_name,tipe,accuracy_pct,precision_pct,recall_pct,f1_pct,tn,fp,fn,tp,status_model
+Baseline (Most Frequent),Baseline,83.9,0.0,0.0,0.0,542,0,104,0,
+Logistic Regression (balanced),Model,83.3,48.7,74.0,58.8,461,81,27,77,Terbaik
+LinearSVC (balanced),Model,85.0,52.7,65.4,58.4,481,61,36,68,
+Random Forest (balanced),Model,84.4,51.2,62.5,56.3,480,62,39,65,
